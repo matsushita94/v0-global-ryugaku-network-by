@@ -13,10 +13,7 @@ import {
   CheckCircle2,
 } from "lucide-react"
 
-import {
-  contactInfo,
-  type ContactInfoItem,
-} from "@/data/site-content"
+import { useLanguage } from "@/components/language-provider"
 
 const iconMap = {
   Mail,
@@ -29,6 +26,7 @@ type ContactFormEvent = React.FormEvent<HTMLFormElement>
 
 export function Contact() {
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const { t } = useLanguage()
 
   const handleSubmit = (e: ContactFormEvent) => {
     e.preventDefault()
@@ -39,14 +37,14 @@ export function Contact() {
     <section id="contact" className="bg-white section-spacing">
       <div className="section-container">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="section-eyebrow">Contact</p>
+          <p className="section-eyebrow">{t.contact.eyebrow}</p>
 
           <h2 className="section-title">
-            Contact Us
+            {t.contact.title}
           </h2>
 
           <p className="section-subtext mx-auto">
-            We currently help students study in Japan and are expanding globally.
+            {t.contact.description}
           </p>
         </div>
 
@@ -59,11 +57,11 @@ export function Contact() {
                 </div>
 
                 <h3 className="mt-6 text-2xl font-semibold text-slate-900">
-                  Message received
+                  {t.contact.receivedTitle}
                 </h3>
 
                 <p className="mt-3 max-w-md text-slate-600">
-                  Thank you for contacting us. We will get back to you as soon as possible.
+                  {t.contact.receivedBody}
                 </p>
 
                 <Button
@@ -71,7 +69,7 @@ export function Contact() {
                   onClick={() => setIsSubmitted(false)}
                   className="mt-8"
                 >
-                  Send another message
+                  {t.contact.sendAnother}
                 </Button>
               </div>
             ) : (
@@ -82,12 +80,12 @@ export function Contact() {
                       htmlFor="contact-name"
                       className="text-sm font-medium text-slate-700"
                     >
-                      Name
+                      {t.contact.name}
                     </label>
                     <Input
                       id="contact-name"
                       name="name"
-                      placeholder="Your name"
+                      placeholder={t.contact.namePlaceholder}
                       required
                     />
                   </div>
@@ -97,13 +95,13 @@ export function Contact() {
                       htmlFor="contact-email"
                       className="text-sm font-medium text-slate-700"
                     >
-                      Email
+                      {t.contact.email}
                     </label>
                     <Input
                       id="contact-email"
                       name="email"
                       type="email"
-                      placeholder="Your email address"
+                      placeholder={t.contact.emailPlaceholder}
                       required
                     />
                   </div>
@@ -114,19 +112,19 @@ export function Contact() {
                     htmlFor="contact-message"
                     className="text-sm font-medium text-slate-700"
                   >
-                    Message
+                    {t.contact.message}
                   </label>
                   <Textarea
                     id="contact-message"
                     name="message"
-                    placeholder="How can we help you?"
+                    placeholder={t.contact.messagePlaceholder}
                     className="min-h-[160px]"
                     required
                   />
                 </div>
 
                 <Button type="submit" className="group w-full sm:w-auto">
-                  Send Message
+                  {t.contact.send}
                   <Send className="ml-2 h-4 w-4" />
                 </Button>
               </form>
@@ -135,12 +133,13 @@ export function Contact() {
 
           <div className="flex flex-col justify-center">
             <h3 className="text-xl font-semibold text-slate-900">
-              Get in touch
+              {t.contact.getInTouch}
             </h3>
 
             <div className="mt-8 space-y-6">
-              {contactInfo.map((item: ContactInfoItem) => {
-                const Icon = iconMap[item.iconName as keyof typeof iconMap]
+              {t.contact.info.map((item, index) => {
+                const iconNames = ["Mail", "Phone", "MapPin", "Clock"] as const
+                const Icon = iconMap[iconNames[index] ?? "Mail"]
 
                 return (
                   <div key={item.label} className="flex items-start gap-4">
@@ -153,9 +152,16 @@ export function Contact() {
                         {item.label}
                       </p>
 
-                      {item.href ? (
+                      {index === 0 ? (
                         <a
-                          href={item.href}
+                          href="mailto:info@globalryugakunetwork.com"
+                          className="text-slate-900 transition-colors hover:text-blue-600"
+                        >
+                          {item.value}
+                        </a>
+                      ) : index === 1 ? (
+                        <a
+                          href="tel:+817090665906"
                           className="text-slate-900 transition-colors hover:text-blue-600"
                         >
                           {item.value}
@@ -171,11 +177,11 @@ export function Contact() {
 
             <div className="mt-10 rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200">
               <h4 className="font-semibold text-slate-900">
-                Current focus
+                {t.contact.currentFocusTitle}
               </h4>
 
               <p className="mt-2 text-sm text-slate-600">
-                We are currently focused on helping students study in Japan and expanding globally.
+                {t.contact.currentFocusBody}
               </p>
             </div>
           </div>

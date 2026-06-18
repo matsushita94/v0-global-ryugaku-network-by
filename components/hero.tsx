@@ -1,15 +1,20 @@
+"use client"
+
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
+import { useLanguage } from "@/components/language-provider"
 
 export function Hero() {
+  const { t } = useLanguage()
+
   return (
     <section className="relative overflow-hidden bg-slate-900">
       <div className="absolute inset-0">
         <Image
           src="/images/hero-students.jpg"
-          alt="International students on campus"
+          alt={t.hero.imageAlt}
           fill
           className="object-cover opacity-30"
           priority
@@ -21,23 +26,21 @@ export function Hero() {
       <div className="section-container relative flex min-h-[88vh] items-center pt-28 pb-20 sm:pt-32 sm:pb-24">
         <div className="max-w-2xl">
           <p className="mb-5 text-xs font-semibold uppercase tracking-[0.28em] text-white/70 sm:text-sm">
-            Global Ryugaku Network
+            {t.hero.eyebrow}
           </p>
 
           <h1 className="hero-title">
-            Start Your Study Journey in Japan
+            {t.hero.title}
           </h1>
 
           <p className="hero-subtext">
-            Global Ryugaku Network helps international students explore Japanese
-            language schools, vocational schools, and universities with clear,
-            personal guidance.
+            {t.hero.description}
           </p>
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="px-6 py-3 text-base shadow-sm">
               <Link href="#apply">
-                Apply Now
+                {t.hero.apply}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
@@ -48,7 +51,7 @@ export function Hero() {
               variant="outline"
               className="border-white/25 bg-white/10 px-6 py-3 text-base text-white backdrop-blur-sm hover:bg-white hover:text-slate-900"
             >
-              <Link href="#partner">Partner With Us</Link>
+              <Link href="#partner">{t.hero.partner}</Link>
             </Button>
           </div>
         </div>

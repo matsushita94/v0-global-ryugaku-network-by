@@ -5,34 +5,20 @@ import { useEffect, useMemo, useState } from "react"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-
-const homeNavigation = [
-  { name: "About", href: "#about" },
-  { name: "Language Schools", href: "/language-schools" },
-  { name: "Vocational Schools", href: "/vocational-schools" },
-  { name: "Programs", href: "#programs" },
-  { name: "Why Japan", href: "#why-study-abroad" },
-  { name: "Partner", href: "#partner" },
-  { name: "Contact", href: "#contact" },
-]
-
-const innerNavigation = [
-  { name: "Home", href: "/" },
-  { name: "Language Schools", href: "/language-schools" },
-  { name: "Vocational Schools", href: "/vocational-schools" },
-  { name: "Contact", href: "/#contact" },
-]
+import { LanguageSwitcher } from "@/components/language-switcher"
+import { useLanguage } from "@/components/language-provider"
 
 export function Header() {
   const pathname = usePathname()
+  const { t } = useLanguage()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
   const isHomePage = pathname === "/"
 
   const navigation = useMemo(
-    () => (isHomePage ? homeNavigation : innerNavigation),
-    [isHomePage]
+    () => (isHomePage ? t.nav.home : t.nav.inner),
+    [isHomePage, t.nav.home, t.nav.inner]
   )
 
   useEffect(() => {
@@ -77,10 +63,10 @@ export function Header() {
                     scrolled ? "text-slate-900" : "text-white/85"
                   }`}
                 >
-                  Global Ryugaku Network
+                  {t.common.brand}
                 </span>
                 <span className={`text-xs ${scrolled ? "text-slate-500" : "text-white/60"}`}>
-                  Study in Japan
+                  {t.common.tagline}
                 </span>
               </div>
             </Link>
@@ -100,9 +86,13 @@ export function Header() {
                 </Link>
               ))}
 
+              <div className={scrolled ? "text-slate-700" : "text-white"}>
+                <LanguageSwitcher />
+              </div>
+
               <Button asChild size="sm" className="px-5">
                 <Link href={isHomePage ? "#apply" : "/#apply"}>
-                  Get Started
+                  {t.nav.cta}
                 </Link>
               </Button>
             </nav>
@@ -139,12 +129,16 @@ export function Header() {
                   </Link>
                 ))}
 
+                <div className={scrolled ? "text-slate-700" : "text-white"}>
+                  <LanguageSwitcher />
+                </div>
+
                 <Button asChild className="mt-2 w-full">
                   <Link
                     href={isHomePage ? "#apply" : "/#apply"}
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Get Started
+                    {t.nav.cta}
                   </Link>
                 </Button>
               </nav>

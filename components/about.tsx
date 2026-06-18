@@ -1,3 +1,5 @@
+"use client"
+
 import {
   Building2,
   Users,
@@ -5,7 +7,7 @@ import {
   CheckCircle,
 } from "lucide-react"
 
-import { aboutFeatures } from "@/data/site-content"
+import { useLanguage } from "@/components/language-provider"
 
 const iconMap = {
   Building2,
@@ -21,35 +23,34 @@ type AboutFeature = {
 }
 
 export function About() {
+  const { t } = useLanguage()
+
   return (
     <section id="about" className="bg-white section-spacing">
       <div className="section-container">
         <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="section-eyebrow">About Us</p>
+            <p className="section-eyebrow">{t.about.eyebrow}</p>
 
             <h2 className="section-title">
-              A More Personal Way to Explore Study in Japan
+              {t.about.title}
             </h2>
 
             <p className="section-subtext mt-6">
-              Global Ryugaku Network is currently focused on helping students
-              explore study opportunities in Japan with clear, practical guidance.
+              {t.about.intro}
             </p>
 
             <p className="mt-6 text-base leading-8 text-slate-600">
-              Our goal is to make the process feel more approachable, more
-              transparent, and more personal for students planning their next step.
+              {t.about.body}
             </p>
 
             <p className="mt-6 text-base leading-8 text-slate-600">
-              While our long-term vision is to build a global education network,
-              we are starting with Japan and growing carefully over time.
+              {t.about.vision}
             </p>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2">
-            {aboutFeatures.map((feature: AboutFeature) => {
+            {t.about.features.map((feature: AboutFeature) => {
               const Icon = iconMap[feature.iconName]
 
               return (

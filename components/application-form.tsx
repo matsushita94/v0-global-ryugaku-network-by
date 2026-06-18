@@ -31,6 +31,7 @@ import {
   budgetRanges,
 } from "@/data/form-options"
 import { countryData } from "@/data/countries"
+import { useLanguage } from "@/components/language-provider"
 
 type StartDateOption = {
   label: string
@@ -75,7 +76,7 @@ const initialFormData: FormData = {
   referral_code: "",
 }
 
-function generateDesiredStartDates(count = 6): StartDateOption[] {
+function generateDesiredStartDates(notSureLabel: string, count = 6): StartDateOption[] {
   const intakeMonths = [1, 4, 7, 10]
   const monthLabels: Record<number, string> = {
     1: "January",
@@ -113,7 +114,7 @@ function generateDesiredStartDates(count = 6): StartDateOption[] {
   }
 
   options.push({
-    label: "Not Sure Yet",
+    label: notSureLabel,
     value: "not_sure_yet",
   })
 
@@ -261,18 +262,19 @@ function getShortPhoneCodeLabel(phoneCode: string): string {
   return phoneCode || "Code"
 }
 
-const desiredStartDates = generateDesiredStartDates()
 const countryOptions = buildCountryOptions()
 const nationalityOptions = buildNationalityOptions()
 const phoneCodeOptions = buildPhoneCodeOptions()
 
 export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
   function ApplicationForm(_, ref) {
+    const { t } = useLanguage()
     const [isSubmitted, setIsSubmitted] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [phoneCodeTouched, setPhoneCodeTouched] = useState(false)
     const [formData, setFormData] = useState(initialFormData)
+    const desiredStartDates = generateDesiredStartDates(t.form.notSure)
 
     const resetForm = () => {
       setIsSubmitted(false)
@@ -340,23 +342,23 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
 
     const validateForm = () => {
       if (!formData.first_name.trim())
-      return "Please enter your first name"
+      return t.form.validation.firstName
       if (!formData.last_name.trim())
-      return "Please enter your last name"
-      if (!formData.email.trim()) return "Please enter your email"
+      return t.form.validation.lastName
+      if (!formData.email.trim()) return t.form.validation.email
       if (!formData.country_of_residence.trim()) {
-        return "Please select your country of residence"
+        return t.form.validation.country
       }
-      if (!formData.nationality.trim()) return "Please select your nationality"
-      if (!formData.desired_program) return "Please select a desired program"
-      if (!formData.desired_start_date) return "Please select a desired start date"
-      if (!formData.japanese_level) return "Please select your Japanese level"
+      if (!formData.nationality.trim()) return t.form.validation.nationality
+      if (!formData.desired_program) return t.form.validation.program
+      if (!formData.desired_start_date) return t.form.validation.startDate
+      if (!formData.japanese_level) return t.form.validation.japaneseLevel
 
       const hasPhoneCountry = formData.phone_country.trim().length > 0
       const hasPhoneNumber = formData.phone_number.trim().length > 0
 
       if (hasPhoneCountry !== hasPhoneNumber) {
-        return "Please complete both phone fields or leave both blank"
+        return t.form.validation.phone
       }
 
       return null
@@ -422,7 +424,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
         setError(
           err instanceof Error
             ? err.message
-            : "Submission failed. Please try again."
+            : t.form.validation.fallback
         )
       } finally {
         setIsLoading(false)
@@ -438,14 +440,14 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                 <CheckCircle2 className="h-8 w-8" />
               </div>
 
-              <p className="mt-6 section-eyebrow">Application Received</p>
+              <p className="mt-6 section-eyebrow">{t.form.submittedEyebrow}</p>
 
               <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-                Thank you
+                {t.form.submittedTitle}
               </h2>
 
               <p className="mt-4 text-base leading-8 text-slate-600">
-                We will review your details and contact you soon.
+                {t.form.submittedBody}
               </p>
 
               <Button
@@ -453,7 +455,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                 className="mt-8"
                 onClick={resetForm}
               >
-                Submit Another
+                {t.form.submitAnother}
               </Button>
             </div>
           </div>
@@ -466,13 +468,12 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
         <div className="section-container">
           <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="section-eyebrow">Apply</p>
+              <p className="section-eyebrow">{t.form.eyebrow}</p>
 
-              <h2 className="section-title">Start Your Journey</h2>
+              <h2 className="section-title">{t.form.title}</h2>
 
               <p className="section-subtext mx-auto">
-                Fill in the form and we will guide you step by step based on your
-                study goals, timing, and current situation.
+                {t.form.description}
               </p>
             </div>
 
@@ -488,46 +489,46 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
   <Field>
-    <FieldLabel htmlFor="first_name">First Name</FieldLabel>
+    <FieldLabel htmlFor="first_name">{t.form.firstName}</FieldLabel>
     <Input
       id="first_name"
       name="first_name"
       value={formData.first_name}
       onChange={handleInputChange}
-      placeholder="First name"
+      placeholder={t.form.placeholders.firstName}
       autoComplete="given-name"
     />
   </Field>
 
   <Field>
-    <FieldLabel htmlFor="last_name">Last Name</FieldLabel>
+    <FieldLabel htmlFor="last_name">{t.form.lastName}</FieldLabel>
     <Input
       id="last_name"
       name="last_name"
       value={formData.last_name}
       onChange={handleInputChange}
-      placeholder="Last name"
+      placeholder={t.form.placeholders.lastName}
       autoComplete="family-name"
     />
   </Field>
 </div>
 
                   <Field>
-                    <FieldLabel htmlFor="email">Email</FieldLabel>
+                    <FieldLabel htmlFor="email">{t.form.email}</FieldLabel>
                     <Input
                       id="email"
                       name="email"
                       type="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      placeholder="Enter your email"
+                      placeholder={t.form.placeholders.email}
                       autoComplete="email"
                     />
                   </Field>
                 </div>
 
                 <Field>
-                  <FieldLabel>Phone</FieldLabel>
+                  <FieldLabel>{t.form.phone}</FieldLabel>
                   <div className="grid grid-cols-[160px_1fr] gap-3">
                     <SearchableSelect
                       value={formData.phone_country}
@@ -535,9 +536,9 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                         handleSelectChange("phone_country", value)
                       }
                       options={phoneCodeOptions}
-                      placeholder="Code"
-                      searchPlaceholder="Search country, ISO, or code..."
-                      emptyMessage="No phone code found."
+                      placeholder={t.form.placeholders.code}
+                      searchPlaceholder={t.form.placeholders.countrySearch}
+                      emptyMessage={t.form.emptyPhoneCode}
                       dropdownClassName="w-max"
                       selectedLabel={getShortPhoneCodeLabel(formData.phone_country)}
                     />
@@ -547,43 +548,43 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                       name="phone_number"
                       value={formData.phone_number}
                       onChange={handleInputChange}
-                      placeholder="Phone number"
+                      placeholder={t.form.phone}
                       autoComplete="tel-national"
                     />
                   </div>
 
                   <p className="mt-2 text-xs text-slate-500">
-                    Example: +81 90 1234 5678
+                    {t.form.phoneExample}
                   </p>
                 </Field>
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   <Field>
-                    <FieldLabel>Country of Residence</FieldLabel>
+                    <FieldLabel>{t.form.countryOfResidence}</FieldLabel>
                     <SearchableSelect
                       value={formData.country_of_residence}
                       onValueChange={(value) =>
                         handleSelectChange("country_of_residence", value)
                       }
                       options={countryOptions}
-                      placeholder="Select country"
-                      searchPlaceholder="Search country or ISO..."
-                      emptyMessage="No country found."
+                      placeholder={t.form.placeholders.country}
+                      searchPlaceholder={t.form.placeholders.countrySearch}
+                      emptyMessage={t.form.emptyCountry}
                       dropdownClassName="w-full"
                     />
                   </Field>
 
                   <Field>
-                    <FieldLabel>Nationality</FieldLabel>
+                    <FieldLabel>{t.form.nationality}</FieldLabel>
                     <SearchableSelect
                       value={formData.nationality}
                       onValueChange={(value) =>
                         handleSelectChange("nationality", value)
                       }
                       options={nationalityOptions}
-                      placeholder="Select nationality"
-                      searchPlaceholder="Search nationality or ISO..."
-                      emptyMessage="No nationality found."
+                      placeholder={t.form.placeholders.nationality}
+                      searchPlaceholder={t.form.placeholders.countrySearch}
+                      emptyMessage={t.form.emptyNationality}
                       dropdownClassName="w-full"
                     />
                   </Field>
@@ -591,18 +592,18 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   <Field>
-                    <FieldLabel htmlFor="desired_city">Desired City</FieldLabel>
+                    <FieldLabel htmlFor="desired_city">{t.form.desiredCity}</FieldLabel>
                     <Input
                       id="desired_city"
                       name="desired_city"
                       value={formData.desired_city}
                       onChange={handleInputChange}
-                      placeholder="e.g. Tokyo, Osaka, Nagoya"
+                      placeholder={t.form.placeholders.desiredCity}
                     />
                   </Field>
 
                   <Field>
-                    <FieldLabel>Desired Program</FieldLabel>
+                    <FieldLabel>{t.form.desiredProgram}</FieldLabel>
                     <Select
                       value={formData.desired_program}
                       onValueChange={(value) =>
@@ -610,7 +611,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                       }
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select program" />
+                        <SelectValue placeholder={t.form.placeholders.program} />
                       </SelectTrigger>
                       <SelectContent>
                         {programTypes.map((program) => (
@@ -625,7 +626,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   <Field>
-                    <FieldLabel>Desired Start Date</FieldLabel>
+                    <FieldLabel>{t.form.desiredStartDate}</FieldLabel>
                     <Select
                       value={formData.desired_start_date}
                       onValueChange={(value) =>
@@ -633,7 +634,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                       }
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select start date" />
+                        <SelectValue placeholder={t.form.placeholders.startDate} />
                       </SelectTrigger>
                       <SelectContent>
                         {desiredStartDates.map((date) => (
@@ -646,7 +647,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                   </Field>
 
                   <Field>
-                    <FieldLabel>Japanese Level</FieldLabel>
+                    <FieldLabel>{t.form.japaneseLevel}</FieldLabel>
                     <Select
                       value={formData.japanese_level}
                       onValueChange={(value) =>
@@ -654,7 +655,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                       }
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select level" />
+                        <SelectValue placeholder={t.form.placeholders.japaneseLevel} />
                       </SelectTrigger>
                       <SelectContent>
                         {japaneseLevels.map((level) => (
@@ -669,7 +670,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   <Field>
-                    <FieldLabel>Budget Range</FieldLabel>
+                    <FieldLabel>{t.form.budgetRange}</FieldLabel>
                     <Select
                       value={formData.budget_range}
                       onValueChange={(value) =>
@@ -677,7 +678,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                       }
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select budget range" />
+                        <SelectValue placeholder={t.form.placeholders.budget} />
                       </SelectTrigger>
                       <SelectContent>
                         {budgetRanges.map((range) => (
@@ -690,7 +691,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                   </Field>
 
                   <Field>
-                    <FieldLabel>Urgency</FieldLabel>
+                    <FieldLabel>{t.form.urgency}</FieldLabel>
                     <Select
                       value={formData.urgency}
                       onValueChange={(value) =>
@@ -698,7 +699,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                       }
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select urgency" />
+                        <SelectValue placeholder={t.form.placeholders.urgency} />
                       </SelectTrigger>
                       <SelectContent>
                         {urgencyOptions.map((option) => (
@@ -712,7 +713,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                 </div>
 
                 <Field>
-                  <FieldLabel>Preferred Contact Method</FieldLabel>
+                  <FieldLabel>{t.form.preferredContact}</FieldLabel>
                   <Select
                     value={formData.preferred_contact_method}
                     onValueChange={(value) =>
@@ -720,7 +721,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select contact method" />
+                      <SelectValue placeholder={t.form.placeholders.contactMethod} />
                     </SelectTrigger>
                     <SelectContent>
                       {preferredContactMethods.map((method) => (
@@ -734,28 +735,28 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
 
                 <Field>
                   <FieldLabel htmlFor="referral_code">
-                    Referral Code (optional)
+                    {t.form.referralCode}
                   </FieldLabel>
                   <Input
                     id="referral_code"
                     name="referral_code"
                     value={formData.referral_code}
                     onChange={handleInputChange}
-                    placeholder="Enter referral code if you have one"
+                    placeholder={t.form.placeholders.referralCode}
                   />
                   <p className="mt-2 text-xs text-slate-500">
-                    If someone referred you, please enter their referral code.
+                    {t.form.referralHelp}
                   </p>
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="message">Message</FieldLabel>
+                  <FieldLabel htmlFor="message">{t.form.message}</FieldLabel>
                   <Textarea
                     id="message"
                     name="message"
                     value={formData.message}
                     onChange={handleInputChange}
-                    placeholder="Tell us about your goals or questions"
+                    placeholder={t.form.placeholders.message}
                     rows={6}
                   />
                 </Field>
@@ -766,7 +767,7 @@ export const ApplicationForm = forwardRef<{ resetForm: () => void }>(
                 className="mt-8 w-full"
                 disabled={isLoading}
               >
-                {isLoading ? "Submitting..." : "Start Your Journey"}
+                {isLoading ? t.form.submitting : t.form.submit}
                 {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
               </Button>
             </form>

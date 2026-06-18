@@ -1,3 +1,5 @@
+"use client"
+
 import {
   Users,
   Handshake,
@@ -5,10 +7,8 @@ import {
   TrendingUp,
 } from "lucide-react"
 
-import {
-  partnerBenefits,
-  type PartnerBenefit,
-} from "@/data/site-content"
+import { useLanguage } from "@/components/language-provider"
+import type { LocalizedPartnerBenefit } from "@/lib/i18n"
 
 const iconMap = {
   Users,
@@ -18,24 +18,25 @@ const iconMap = {
 }
 
 export function Partner() {
+  const { t } = useLanguage()
+
   return (
     <section id="partner" className="bg-slate-50 section-spacing">
       <div className="section-container">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="section-eyebrow">Partners</p>
+          <p className="section-eyebrow">{t.partner.eyebrow}</p>
 
           <h2 className="section-title">
-            Work With Us
+            {t.partner.title}
           </h2>
 
           <p className="section-subtext mx-auto">
-            We are building partnerships with schools and education providers
-            who are interested in connecting with international students.
+            {t.partner.description}
           </p>
         </div>
 
         <div className="mx-auto mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {partnerBenefits.map((benefit: PartnerBenefit) => {
+          {t.partner.benefits.map((benefit: LocalizedPartnerBenefit) => {
             const Icon = iconMap[benefit.iconName as keyof typeof iconMap]
 
             return (

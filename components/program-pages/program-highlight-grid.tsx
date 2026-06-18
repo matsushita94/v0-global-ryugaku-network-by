@@ -1,6 +1,6 @@
 type ProgramHighlightGridProps = {
   title: string
-  items: {
+  items: readonly {
     title: string
     description: string
   }[]

@@ -1,6 +1,6 @@
 type ProgramInfoSectionProps = {
   title: string
-  items: string[]
+  items: readonly string[]
   background?: "white" | "slate"
 }
 

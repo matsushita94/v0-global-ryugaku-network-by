@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import {
   Languages,
@@ -7,7 +9,8 @@ import {
   Plane,
 } from "lucide-react"
 
-import { programs } from "@/data/site-content"
+import { useLanguage } from "@/components/language-provider"
+import type { LocalizedProgram } from "@/lib/i18n"
 
 const iconMap = {
   Languages,
@@ -17,15 +20,7 @@ const iconMap = {
   Plane,
 }
 
-type Program = {
-  iconName: keyof typeof iconMap
-  title: string
-  href?: string
-  description: string
-  features: string[]
-}
-
-function ProgramCardContent({ program }: { program: Program }) {
+function ProgramCardContent({ program }: { program: LocalizedProgram }) {
   const Icon = iconMap[program.iconName]
 
   return (
@@ -58,24 +53,25 @@ function ProgramCardContent({ program }: { program: Program }) {
 }
 
 export function Programs() {
+  const { t } = useLanguage()
+
   return (
     <section id="programs" className="bg-slate-50 section-spacing">
       <div className="section-container">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="section-eyebrow">Programs</p>
+          <p className="section-eyebrow">{t.programs.eyebrow}</p>
 
           <h2 className="section-title">
-            Study Paths We Focus On
+            {t.programs.title}
           </h2>
 
           <p className="section-subtext mx-auto">
-            We currently focus on helping students explore realistic study opportunities
-            in Japan, with plans to expand our network over time.
+            {t.programs.description}
           </p>
         </div>
 
         <div className="mx-auto mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {programs.map((program) =>
+          {t.programs.items.map((program) =>
             program.href ? (
               <Link
                 key={program.title}

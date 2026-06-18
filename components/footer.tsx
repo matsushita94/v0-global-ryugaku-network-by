@@ -1,8 +1,12 @@
+"use client"
+
 import Link from "next/link"
 import { Mail, Phone, MapPin } from "lucide-react"
-import { footerNavigation } from "@/data/navigation"
+import { useLanguage } from "@/components/language-provider"
 
 export function Footer() {
+  const { t } = useLanguage()
+
   return (
     <footer className="bg-slate-950 text-white">
       <div className="section-container py-16 sm:py-20">
@@ -15,27 +19,26 @@ export function Footer() {
 
               <div className="flex flex-col">
                 <span className="text-sm font-semibold uppercase tracking-[0.18em] text-white/85">
-                  Global Ryugaku Network
+                  {t.common.brand}
                 </span>
                 <span className="text-xs text-white/50">
-                  Study in Japan
+                  {t.common.tagline}
                 </span>
               </div>
             </div>
 
             <p className="mt-6 max-w-md text-sm leading-7 text-white/65">
-              We currently help students explore study opportunities in Japan and are
-              building a global education network step by step.
+              {t.footer.description}
             </p>
           </div>
 
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-white/80">
-              Navigation
+              {t.footer.navigation}
             </h3>
 
             <ul className="mt-5 space-y-3">
-              {footerNavigation.map((item) => (
+              {t.nav.home.map((item) => (
                 <li key={item.name}>
                   <Link
                     href={item.href}
@@ -50,7 +53,7 @@ export function Footer() {
 
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-white/80">
-              Contact
+              {t.footer.contact}
             </h3>
 
             <div className="mt-5 space-y-4">
@@ -77,7 +80,7 @@ export function Footer() {
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 text-white/50" />
                 <span className="text-sm text-white/65">
-                  Wakayama-shi, Japan
+                  {t.contact.info[2].value}
                 </span>
               </div>
             </div>
@@ -85,8 +88,8 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-4 pt-6 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Global Ryugaku Network. All rights reserved.</p>
-          <p>Focused on Japan, expanding globally.</p>
+          <p>{t.footer.copyright}</p>
+          <p>{t.footer.focus}</p>
         </div>
       </div>
     </footer>

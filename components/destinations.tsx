@@ -1,24 +1,28 @@
-import { destinations, type Destination } from "@/data/site-content"
+"use client"
+
+import { useLanguage } from "@/components/language-provider"
+import type { LocalizedDestination } from "@/lib/i18n"
 
 export function Destinations() {
+  const { t } = useLanguage()
+
   return (
     <section id="destinations" className="bg-slate-50 section-spacing">
       <div className="section-container">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="section-eyebrow">Destinations</p>
+          <p className="section-eyebrow">{t.destinations.eyebrow}</p>
 
           <h2 className="section-title">
-            Explore Study Destinations in Japan
+            {t.destinations.title}
           </h2>
 
           <p className="section-subtext mx-auto">
-            We are currently focused on Japan and helping students discover cities
-            that match their study goals, lifestyle, and future plans.
+            {t.destinations.description}
           </p>
         </div>
 
         <div className="mx-auto mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {destinations.map((destination: Destination) => (
+          {t.destinations.items.map((destination: LocalizedDestination) => (
             <div
               key={destination.name}
               className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
